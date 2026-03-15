@@ -1,0 +1,77 @@
+# CE2EPlan training config — paper: Wang & Pajarola, IEEE TVCG 2026
+# Run: uv run python main.py --config config.yaml
+# Or:  uv run ce2eplan-train --config config.yaml --data-root /path/to/rplan
+
+# Training-specific (used by main.py; not part of CE2EPlanConfig)
+data_root: "data/rplan"
+output_dir: "outputs"
+use_boundary: true
+
+# Data representation (Section III-A)
+max_rooms: 8
+room_features: 6
+max_boundary_corners: 40
+entrance_corners: 4
+num_room_types: 6
+boundary_input_dim: 80
+entrance_input_dim: 8
+condition_dim: 88
+
+# GATransformer (Section III-D)
+hidden_dim: 512
+num_transformer_layers: 4
+num_attention_heads: 8
+ffn_dim: 2048
+dropout: 0.1
+num_gat_layers: 1
+num_gat_heads: 8
+gat_dropout: 0.1
+mlp_hidden_dims: [256, 128]
+
+# Diffusion (Section III-B)
+num_diffusion_steps: 1000
+beta_start: 0.0001
+beta_end: 0.02
+beta_schedule: "linear"
+
+# Multi-condition masking (Section III-C)
+mode_probs: [0.25, 0.25, 0.25, 0.25]
+partial_fill_min: 0.1
+partial_fill_max: 0.9
+
+# Geometry-enhanced losses (Section III-E)
+lambda1: 1.0
+lambda2: 0.5
+lambda3: 0.5
+gap_threshold: 0.05
+
+# Diversity noise (Section IV-E-1)
+diversity_noise_alpha: 0.1
+
+# Training
+batch_size: 64
+learning_rate: 0.0001
+weight_decay: 0.00001
+num_epochs: 300
+warmup_steps: 1000
+gradient_clip: 1.0
+ema_decay: 0.9999
+seed: 42
+num_workers: 4
+
+# Inference
+inference_steps: 1000
+use_diversity_noise: false
+
+# HuggingFace Hub
+hf_repo_id: "ce2eplan/ce2eplan-rplan"
+hf_model_card_tags:
+  - floor-plan-generation
+  - diffusion
+  - architecture
+  - graph-neural-network
+  - pytorch
+# Push checkpoints / inference model to HF after training (set HF_TOKEN for auth)
+hf_push_checkpoints: false
+# If true, only push inference-ready model; if false, also push checkpoint_*.pt and train_log.json
+hf_push_best_only: true
